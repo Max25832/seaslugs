@@ -18,6 +18,10 @@ remotes::install_github("Max25832/seaslugs")
 
 It can then be loaded using:
 
+``` r
+library(seaslugs)
+```
+
 ## All available palettes
 
 Use `seaslug_palettes_names()` to list all palette names in R.
