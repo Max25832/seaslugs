@@ -73,7 +73,7 @@ Explore color palettes inspired by sea slugs. Some work particularly well for co
 
 The ``seaslugs`` package can be installed from the development version in GitHub with:
 
-```{r, echo=TRUE, message=FALSE, warning=FALSE}
+```{r, echo=TRUE, eval=FALSE}
 remotes::install_github("Max25832/seaslugs")
 ```
 It can then be loaded using:
