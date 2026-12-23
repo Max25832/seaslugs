@@ -1,0 +1,1078 @@
+---
+output:
+  github_document:
+    html_preview: false
+  html_document:
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+html_page <- knitr::pandoc_to() %in% c("html", "html5")
+knitr::opts_chunk$set(
+  echo = FALSE, warning = FALSE, message = FALSE,
+  dev = "png", dpi = 150, fig.retina = NULL,
+  fig.path = if (html_page) "README_files/html/" else "man/figures/seaslug-",
+  fig.align = if (html_page) "center" else "default",
+  out.width = if (html_page) "100%" else NULL,
+  dev.args = list(bg = "white")
+)
+
+library(ggplot2)
+library(ggtext)
+library(tidyverse)
+library(ggpubr)
+library(gapminder)
+library(ggridges)
+library(patchwork)
+library(terra)
+library(scales)
+
+source("R/sea_slugs_palettes.R", local = TRUE)
+source("R/scale_functions.R", local = TRUE)
+```
+
+```{r layout, results='asis', eval=html_page}
+cat('
+<style>
+.main-container {
+  width: 95%;
+  max-width: clamp(940px, 57vw, 1280px) !important;
+  margin: auto;
+  font-size: clamp(18px, 1.15vw, 22px);
+  line-height: 1.6;
+  color: #233844;
+}
+.main-container h1, .main-container h2, .main-container h3 {
+  color: #163f49;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.main-container h1 { font-size: 2em; margin: 1em 0 .4em; }
+.main-container h2 { font-size: 1.55em; margin: 1.8em 0 .6em; }
+.main-container h3 { font-size: 1.25em; margin: 1.6em 0 .5em; }
+.main-container img { display: block; margin: 1.2em auto 2.4em; max-width: 100%; height: auto; }
+.main-container li { margin-bottom: .15em; }
+.main-container code { font-size: .94em; }
+@media (min-width: 800px) {
+  .main-container ul { columns: 2; column-gap: 2em; }
+  .main-container li { break-inside: avoid; }
+}
+</style>
+
+')
+```
+
+# Sea Slugs Palettes
+
+*Maximilian Kirsch*
+
+Explore color palettes inspired by sea slugs. Some work particularly well for continuous data, such as elevation, while others make it easy to distinguish categories. The final choice is, of course, yours.
+
+## All available palettes
+
+Use `seaslug_palettes_names()` to list all palette names in R.
+
+```{r overview, fig.width=14, fig.height=12}
+list_plots <- list()
+
+for (name in seaslug_palettes_names()) {
+
+  list_plots[[name]] <-
+    seaslug_palette(name) +
+    ggtitle(name) +
+    theme(
+      plot.title = element_textbox_simple(
+        face = "bold",
+        size = 14,
+        fill = "grey75",
+        width = grid::unit(1, "npc"),
+        halign = 0.5,
+        padding = margin(5, 5, 5, 5),
+        margin = margin(0, 0, 0, 0)
+      ),
+      plot.title.position = "plot",
+      plot.margin = margin(8, 8, 8, 8, unit = "pt"),
+      aspect.ratio = NULL,
+      plot.background = element_rect(fill = "white", colour = NA)
+    )
+}
+
+p <- ggarrange(
+  plotlist = list_plots,
+  ncol = 4,
+  nrow = ceiling(length(list_plots) / 4),
+  align = "hv",
+  widths = rep(1, 4),
+  heights = rep(1, ceiling(length(list_plots) / 4))
+)
+
+p
+```
+
+### Continuous data
+
+```{r names-gradients, include=FALSE}
+cont_slugs<-c("Varicose_Wart_Slug","Chromodoris_willani","Hypselodoris_kanga","Janolus_flavoanulatus","Janolus_flavoanulatus2","Tenellia_sibogae","Phyllidia_picta","Miamira_flavicostata","Samla_takashigei")
+```
+
+```{r list-gradients, results='asis'}
+cat(sprintf("- `%s`", cont_slugs), sep = "\n")
+```
+
+```{r gradients, fig.width=14, fig.height=6}
+list_plots <- list()
+
+for (name in cont_slugs) {
+  list_plots[[name]] <-
+    seaslug_palette(name) +
+    ggtitle(name) +
+    theme(
+      plot.title = element_textbox_simple(
+        face = "bold",
+        size = 14,
+        fill = "grey75",
+        width = grid::unit(1, "npc"),
+        halign = 0.5,
+        padding = margin(5, 5, 5, 5),
+        margin = margin(0, 0, 0, 0)
+      ),
+      plot.title.position = "plot",
+      plot.margin = margin(8, 8, 8, 8, unit = "pt"),
+      aspect.ratio = NULL,
+      plot.background = element_rect(fill = "white", colour = NA)
+    )
+}
+
+p <- ggarrange(
+  plotlist = list_plots,
+  ncol = 4,
+  nrow = ceiling(length(list_plots) / 4),
+  align = "hv",
+  widths = rep(1, 4),
+  heights = rep(1, ceiling(length(list_plots) / 4))
+)
+
+p
+```
+
+### Discrete data
+
+```{r names-categories, include=FALSE}
+discrete_slugs<-c("Costasiella_kuroshimae","Costasiella_paweli","Costasiella_usagi","Costasiella_sp1","Dusky_Nembrotha","Jolly_green_giant","Thecacera_pacifica4","Cadlinella_ornatissima" )
+```
+
+```{r list-categories, results='asis'}
+cat(sprintf("- `%s`", discrete_slugs), sep = "\n")
+```
+
+```{r categories, fig.width=14, fig.height=4}
+list_plots <- list()
+
+for (name in discrete_slugs) {
+  list_plots[[name]] <-
+    seaslug_palette(name) +
+    ggtitle(name) +
+    theme(
+      plot.title = element_textbox_simple(
+        face = "bold",
+        size = 14,
+        fill = "grey75",
+        width = grid::unit(1, "npc"),
+        halign = 0.5,
+        padding = margin(5, 5, 5, 5),
+        margin = margin(0, 0, 0, 0)
+      ),
+      plot.title.position = "plot",
+      plot.margin = margin(8, 8, 8, 8, unit = "pt"),
+      aspect.ratio = NULL,
+      plot.background = element_rect(fill = "white", colour = NA)
+    )
+}
+
+p <- ggarrange(
+  plotlist = list_plots,
+  ncol = 4,
+  nrow = ceiling(length(list_plots) / 4),
+  align = "hv",
+  widths = rep(1, 4),
+  heights = rep(1, ceiling(length(list_plots) / 4))
+)
+
+p
+```
+
+### Continuous and discrete data
+
+```{r names-both, include=FALSE}
+disc_cont_slugs<-c("Annas_Chromodoris","Hypselodoris_obscura","Tambja_gabrielae","Coryphellina_lotos","Aplysiopsis_toyamana")
+```
+
+```{r list-both, results='asis'}
+cat(sprintf("- `%s`", disc_cont_slugs), sep = "\n")
+```
+
+```{r both, fig.width=14, fig.height=4}
+list_plots <- list()
+
+for (name in disc_cont_slugs) {
+  list_plots[[name]] <-
+    seaslug_palette(name) +
+    ggtitle(name) +
+    theme(
+      plot.title = element_textbox_simple(
+        face = "bold",
+        size = 14,
+        fill = "grey75",
+        width = grid::unit(1, "npc"),
+        halign = 0.5,
+        padding = margin(5, 5, 5, 5),
+        margin = margin(0, 0, 0, 0)
+      ),
+      plot.title.position = "plot",
+      plot.margin = margin(8, 8, 8, 8, unit = "pt"),
+      aspect.ratio = NULL,
+      plot.background = element_rect(fill = "white", colour = NA)
+    )
+}
+
+p <- ggarrange(
+  plotlist = list_plots,
+  ncol = 4,
+  nrow = ceiling(length(list_plots) / 4),
+  align = "hv",
+  widths = rep(1, 4),
+  heights = rep(1, ceiling(length(list_plots) / 4))
+)
+
+p
+```
+
+## Example plots
+
+### Continuous data
+
+Compare each palette on two elevation rasters, a binned density plot and a scatter plot. The direction of the color scale varies by example.
+
+```{r continuous-data, include=FALSE}
+set.seed(123)
+
+n <- 300
+x <- runif(n, 0, 10)
+y <- 1.5 + 0.9 * x + rnorm(n, sd = 0.4 + 0.25 * x)
+sz <- scales::rescale(y, to = c(2, 14))
+cont_df <- data.frame(x, y, sz)
+
+n <- 100000
+x <- rnorm(n, mean = 0, sd = 0.8)
+y <- 0.9 * x + rnorm(n, mean = 0, sd = 0.7)
+# Add more dispersed observations
+x_out <- rnorm(5000, mean = 1, sd = 1.8)
+y_out <- 0.9 * x_out + rnorm(5000, mean = 0.5, sd = 2)
+cont_df2 <- data.frame(
+  predicted = c(x, x_out),
+  observed = c(y, y_out)
+)
+
+dem <- rast(system.file("ex/elev.tif", package = "terra"))
+
+cont_df3 <- as.data.frame(dem, xy = TRUE)
+names(cont_df3) <- c("x", "y", "elevation")
+
+cont_df4 <- as.data.frame(as.table(volcano))
+names(cont_df4) <- c("x", "y", "elevation")
+```
+
+```{r continuous-1, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[1]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =-1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+```
+
+```{r continuous-2, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[2]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =-1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+
+```
+
+```{r continuous-3, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[3]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =-1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+
+```
+
+```{r continuous-4, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[4]
+
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =-1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+
+
+
+```
+
+```{r continuous-5, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[5]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =-1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+
+
+```
+
+```{r continuous-6, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[6]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = 1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = 1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+```
+
+```{r continuous-7, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[7]
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =-1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = -1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+```
+
+```{r continuous-8, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[8]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = 1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = 1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+```
+
+```{r continuous-9, fig.width=12, fig.height=4}
+#Continuous scale
+slug<-cont_slugs[9]
+
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_light()+
+  theme(legend.position = "bottom")
+
+p3<-ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = 1,type = "continuous" ) +
+  coord_equal(expand = FALSE) +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+p4<-ggplot(cont_df4, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug,direction = 1,type = "continuous" ) +
+    coord_equal(expand = FALSE)  +
+  theme_void(base_size = 16)+
+  theme(legend.position = "bottom")
+
+
+
+PLOT <- (p3 | p4 | p2) +
+  plot_layout(
+    ncol = 3,
+    nrow = 1,
+    widths = c(1, 1, 1),
+    heights = 1
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+```
+
+### Discrete data
+
+The boxplots and scatter plots use Gapminder data. The simulated time series show how well the colors distinguish overlapping lines and shaded intervals.
+
+```{r time-series, include=FALSE}
+
+set.seed(123)
+
+ts6B <- expand_grid(
+  x = 1:48,
+  band = paste0("Band ", 1:6)
+) |>
+  group_by(band) |>
+  mutate(
+    offset = runif(1, 10, 80),
+    amplitude = runif(1, 5, 20),
+    phase = runif(1, 0, 2 * pi),
+    frequency = runif(1, 0.02, 0.06),
+    trend = runif(1, -0.05, 0.05),
+
+    y = offset +
+        amplitude * sin(x * frequency + phase) +
+        3 * cos(x * 0.08) +
+        trend * x +
+        rnorm(n(), 0, 1),
+
+    se = runif(1, 1, 3) +
+         1.5 * abs(sin(x * 0.04 + phase)) +
+         runif(n(), 0, 0.5),
+
+    lower = y - 1.96 * se,
+    upper = y + 1.96 * se
+  ) |>
+  ungroup() |>
+  select(x, band, y, se, lower, upper)
+
+ts5B <- expand_grid(
+  x = 1:48,
+  band = paste0("Band ", 1:5)
+) |>
+  group_by(band) |>
+  mutate(
+    offset = runif(1, 10, 80),
+    amplitude = runif(1, 5, 20),
+    phase = runif(1, 0, 2 * pi),
+    frequency = runif(1, 0.02, 0.06),
+    trend = runif(1, -0.05, 0.05),
+
+    y = offset +
+        amplitude * sin(x * frequency + phase) +
+        3 * cos(x * 0.08) +
+        trend * x +
+        rnorm(n(), 0, 1),
+
+    se = runif(1, 1, 3) +
+         1.5 * abs(sin(x * 0.04 + phase)) +
+         runif(n(), 0, 0.5),
+
+    lower = y - 1.96 * se,
+    upper = y + 1.96 * se
+  ) |>
+  ungroup() |>
+  select(x, band, y, se, lower, upper)
+
+ts4B <- expand_grid(
+  x = 1:48,
+  band = paste0("Band ", 1:4)
+) |>
+  group_by(band) |>
+  mutate(
+    offset = runif(1, 10, 80),
+    amplitude = runif(1, 5, 20),
+    phase = runif(1, 0, 2 * pi),
+    frequency = runif(1, 0.02, 0.06),
+    trend = runif(1, -0.05, 0.05),
+
+    y = offset +
+        amplitude * sin(x * frequency + phase) +
+        3 * cos(x * 0.08) +
+        trend * x +
+        rnorm(n(), 0, 1),
+
+    se = runif(1, 1, 3) +
+         1.5 * abs(sin(x * 0.04 + phase)) +
+         runif(n(), 0, 0.5),
+
+    lower = y - 1.96 * se,
+    upper = y + 1.96 * se
+  ) |>
+  ungroup() |>
+  select(x, band, y, se, lower, upper)
+
+```
+
+```{r discrete-examples, fig.width=14, fig.height=5}
+
+for(slug in discrete_slugs){
+
+  if(length(seaslug_palettes[[slug]])==5){
+   ts = ts5B
+   gapminderN = gapminder
+  }else{
+    ts= ts4B
+    gapminderN = gapminder|> filter(continent!= "Oceania")
+    }
+  #discrete scale
+  bp<-ggplot(gapminderN, aes(x = continent, y = lifeExp, fill = continent)) +
+    geom_boxplot(outliers = F) +
+    geom_jitter(
+      shape = 21,
+      position = position_jitter(0.1),
+      alpha = 0.2,
+      size = 0.8,
+      bg = "grey"
+    ) +
+    stat_summary(
+      fun = mean,
+      geom = "point",
+      size = 1.5,
+      color = "black",
+      alpha = 0.6
+    ) +
+    scale_fill_seaslug(slug, type = "discrete", direction = 1) +
+    theme_pubclean(base_size = 14) +
+    theme(legend.position = "none") +
+    xlab(NULL) +
+    ylab("Life expectancy")
+
+  #discrete scale
+  p4<-gapminderN|>
+    #filter(continent!="Asia")|>
+    ggplot(aes(x = lifeExp, y = log(gdpPercap), colour = continent)) +
+    geom_point(alpha = 0.6, size = 3) +
+    scale_color_seaslug(slug, type = "discrete", direction = 1) +
+    stat_smooth() +
+    facet_wrap(.~continent, scales = "free") +
+    theme_pubclean(base_size = 14) +
+    theme(legend.position = "none",
+           strip.placement = "outside")
+
+  ts_plot<-ggplot(ts, aes(x = x, y = y, colour = band, fill = band)) +
+    geom_ribbon(
+      aes(ymin = lower, ymax = upper),
+      alpha = 0.4,
+      colour = NA
+    ) +
+    geom_line(linewidth = 0.8) +
+    scale_color_seaslug(slug, type = "discrete", direction = 1) +
+    scale_fill_seaslug(slug, type = "discrete", direction = 1) +
+
+    scale_x_continuous(expand = c(0, 0)) +
+    labs(
+      x = "Time",
+      y = "Value",
+      colour = "Band",
+      fill = "Band"
+    ) +
+    theme_bw(base_size = 14)+
+  theme(legend.position = "bottom", legend.title = element_blank()) +
+    guides(colour = guide_legend(nrow = 2), fill = guide_legend(nrow = 2))
+
+  #bp+p4+ts_plot
+  PLOT<-ggarrange(bp,p4,ts_plot, nrow=1, align = "h")
+
+print(annotate_figure(
+  PLOT,
+  top = text_grob(
+    paste0("Palette: ", slug),
+    size = 20,
+    face = "bold",
+    hjust = 0.5
+  )
+)
+)
+}
+```
+
+### Continuous and discrete data
+
+Each figure applies the same palette to counts, elevation, continents and simulated time series. For six-color examples, *Asia2* repeats the Asia observations to illustrate the sixth color.
+
+```{r mixed-examples, fig.width=14, fig.height=9}
+for(slug in disc_cont_slugs){
+
+  if(length(seaslug_palettes[[slug]])==5){
+   ts = ts5B
+   gapminderN = gapminder
+  }else if(length(seaslug_palettes[[slug]])==6){
+   ts = ts6B
+   asia2<-gapminder|>filter(continent=="Asia")|>mutate(continent="Asia2")
+   gapminderN = rbind(gapminder,asia2)
+  }else{
+    ts= ts4B
+    gapminderN = gapminder|> filter(continent!= "Oceania")
+    }
+  #discrete scale
+
+p2<-ggplot(cont_df2, aes(x = predicted, y = observed)) +
+  geom_bin_2d(bins = 100) +
+  scale_fill_seaslug(slug, type = "continuous", direction =1) +
+  geom_abline(slope = 1, intercept = 0, colour = "blue") +
+  geom_vline(xintercept = c(-1, 1)) +
+  geom_hline(yintercept = c(-1, 1)) +
+  labs(
+    x = "Predicted values",
+    y = "Observed values",
+    fill = "Count"
+  ) +
+  theme_gray(base_size = 16)
+
+p3 <- ggplot(cont_df3, aes(x, y, fill = elevation)) +
+  geom_raster() +
+  scale_fill_seaslug(slug, direction = 1, type = "continuous") +
+  scale_x_continuous(expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  theme_void(base_size = 16)
+
+  #discrete scale
+  p4<-gapminderN|>
+    #filter(continent!="Asia")|>
+    ggplot(aes(x = lifeExp, y = log(gdpPercap), colour = continent)) +
+    geom_point(alpha = 0.6, size = 3) +
+    scale_color_seaslug(slug, type = "discrete", direction = 1) +
+    stat_smooth() +
+    facet_wrap(.~continent, scales = "free") +
+    theme_pubclean(base_size = 14) +
+    theme(legend.position = "none",
+           strip.placement = "outside")
+
+  ts_plot<-ggplot(ts, aes(x = x, y = y, colour = band, fill = band)) +
+    geom_ribbon(
+      aes(ymin = lower, ymax = upper),
+      alpha = 0.4,
+      colour = NA
+    ) +
+    geom_line(linewidth = 0.9) +
+    scale_color_seaslug(slug, type = "discrete", direction = 1) +
+    scale_fill_seaslug(slug, type = "discrete", direction = 1) +
+
+    scale_x_continuous(expand = c(0, 0)) +
+    labs(
+      x = "Time",
+      y = "Value",
+      colour = "Band",
+      fill = "Band"
+    ) +
+    theme_bw(base_size = 14)+
+  theme(legend.position = "bottom", legend.title = element_blank()) +
+    guides(colour = guide_legend(nrow = 2), fill = guide_legend(nrow = 2))
+
+  #bp+p4+ts_plot
+
+PLOT <- (p2 + p4 + p3 + ts_plot) +
+  plot_layout(
+    ncol = 2,
+    widths = c(1, 1.5),
+    heights = c(1, 1)
+  ) +
+  plot_annotation(
+    title = paste0("Palette: ", slug),
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+print(PLOT)
+
+}
+
+```

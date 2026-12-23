@@ -1,0 +1,9 @@
+^LICENSE\.md$
+^.*\.Rproj$
+^\.Rproj\.user$
+^README\.Rmd$
+^cathalog\.docx$
+^examples$
+^pallette_colors\.png$
+^testplots\.Rmd$
+^testplots\.html$

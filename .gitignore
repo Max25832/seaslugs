@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+*.Rproj
+*.Rcheck/
+*.tar.gz
+cathalog.docx
+testplots.html
+testplots.Rmd
+pallette_colors.png

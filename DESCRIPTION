@@ -1,0 +1,20 @@
+Package: seaslugs
+Title: Color Palettes Inspired by Sea Slugs
+Version: 0.1.0
+Authors@R: 
+    person("Maximilian", "Kirsch", , "maxkirsch98@gmx.de", role = c("aut", "cre"))
+Description: Provides a collection of color palettes inspired by the
+    diverse coloration and patterns of sea slugs. Supports continuous and
+    discrete color scales and provides dedicated functions for integration
+    with 'ggplot2'. Both the implementation of this package were inspired
+    by the 'poisonfrogs' package by Camilo Rodríguez and Lauren O'Connell
+    <https://laurenoconnelllab.github.io/poisonfrogs/>.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.2
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports: 
+    farver,
+    ggplot2 (>= 3.5.0),
+    grDevices,
+    rlang
