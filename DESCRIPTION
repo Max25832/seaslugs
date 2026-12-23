@@ -18,3 +18,5 @@ Imports:
     ggplot2 (>= 3.5.0),
     grDevices,
     rlang
+URL: https://github.com/Max25832/seaslugs
+BugReports: https://github.com/Max25832/seaslugs/issues
