@@ -78,7 +78,7 @@ remotes::install_github("Max25832/seaslugs")
 ```
 It can then be loaded using:
 
-```{r}
+```{r, echo=TRUE, eval=FALSE}
 library(seaslugs)
 ```
 
